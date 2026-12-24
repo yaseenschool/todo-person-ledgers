@@ -1,0 +1,9 @@
+{
+  "name": "todo-person-ledgers-apk",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0"
+  }
+}
