@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Portal — To-Do & Multi Cash Books</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #182026;
+      --muted: #5c6b7a;
+      --border: #dfe4ea;
+      --accent: #1f6feb;
+      --accent-hover: #1756be;
+      --green: #198754;
+      --green-bg: #eefaf3;
+      --red: #c92a2a;
+      --red-bg: #fff5f5;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --done-bg: #f8f9fa;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px 14px 48px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app { max-width: 840px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .sub-header { font-size: 0.88rem; color: var(--muted); }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #e6ebf1;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .nav-tab {
+      height: 42px;
+      border: none;
+      border-radius: 9px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .view-panel[hidden] { display: none; }
+
+    .book-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .book-pill {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .book-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .book-pill .remove-book { font-size: 0.8rem; opacity: 0.85; margin-left: 2px; }
+
+    .create-book-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .opening-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .opening-row input { max-width: 210px; height: 36px; font-size: 0.86rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .add-form { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; }
+
+    .cash-form { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; }
+
+    .cash-form-row2 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 720px) {
+      .cash-form-row2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .add-form, .cash-form, .cash-form-row2, .create-book-row { grid-template-columns: 1fr; }
+    }
+
+    input[type="text"], input[type="number"], input[type="date"], input[type="month"], select {
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: var(--surface);
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid rgba(31, 111, 235, 0.25);
+      border-color: var(--accent);
+    }
+
+    button {
+      height: 42px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    button:hover { background: #f1f3f5; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    button.whatsapp-btn { background: #198754; border-color: #198754; color: #ffffff; }
+    button.whatsapp-btn:hover { background: #157347; border-color: #157347; }
+    button.small-btn { height: 30px; padding: 0 10px; font-size: 0.8rem; border-radius: 6px; }
+    button.danger-text { height: auto; padding: 6px 10px; font-size: 0.84rem; color: var(--red); background: transparent; border-color: transparent; }
+    button.danger-text:hover { background: var(--red-bg); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .toolbar select, .toolbar input[type="date"], .toolbar input[type="month"] {
+      width: auto;
+      min-width: 130px;
+      height: 36px;
+      font-size: 0.85rem;
+    }
+
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-btn { height: 34px; padding: 0 12px; font-size: 0.84rem; font-weight: 500; border-radius: 999px; }
+    .filter-btn.active { background: var(--text); border-color: var(--text); color: #ffffff; }
+
+    .ledger-summary-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .item-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .todo-item.completed { background: var(--done-bg); }
+    .todo-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    .todo-content { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .todo-title { font-size: 0.96rem; word-break: break-word; }
+    .todo-item.completed .todo-title { text-decoration: line-through; color: var(--muted); }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f1f3f5;
+      color: var(--muted);
+    }
+
+    .badge.book { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
+    .badge.mode { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+    .badge.settled { background: var(--green-bg); border-color: #bbf7d0; color: var(--green); }
+    .badge.pending { background: var(--amber-bg); border-color: #fde68a; color: var(--amber); }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 560px) { .summary-grid { grid-template-columns: 1fr; } }
+
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+    .stat-box.income { border-left: 4px solid var(--green); background: var(--green-bg); }
+    .stat-box.expense { border-left: 4px solid var(--red); background: var(--red-bg); }
+    .stat-box.balance { border-left: 4px solid var(--accent); }
+    .stat-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .stat-value { font-size: 1.2rem; font-weight: 700; }
+    .stat-box.income .stat-value { color: var(--green); }
+    .stat-box.expense .stat-value { color: var(--red); }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .tx-main { min-width: 0; flex: 1; }
+    .tx-title { font-weight: 600; font-size: 0.96rem; word-break: break-word; }
+    .tx-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .tx-amount { font-weight: 700; font-size: 1rem; white-space: nowrap; }
+    .tx-amount.income { color: var(--green); }
+    .tx-amount.expense { color: var(--red); }
+
+    .empty-state { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 0.95rem; }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-actions button { height: 34px; padding: 0 12px; font-size: 0.84rem; }
+    .backup-note { font-size: 0.78rem; color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 1.08rem; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Personal Portal</h1>
+        <div class="sub-header" id="headerSubtitle">To-Do List &amp; Cash Books</div>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Sections">
+      <button type="button" class="nav-tab active" data-tab="todoView">To-Do List</button>
+      <button type="button" class="nav-tab" data-tab="cashView">Cash Books</button>
+    </nav>
+
+    <!-- TO-DO LIST PANEL -->
+    <div id="todoView" class="view-panel">
+      <section class="card" aria-label="Add a task">
+        <form class="add-form" id="addForm">
+          <input type="text" id="taskInput" placeholder="Add a new task..." autocomplete="off" required />
+          <select id="categorySelect" aria-label="Category">
+            <option value="School">School</option>
+            <option value="Personal">Personal</option>
+            <option value="General">General</option>
+            <option value="Travel">Travel</option>
+          </select>
+          <button type="submit" class="primary">Add Task</button>
+        </form>
+      </section>
+
+      <section class="card" aria-label="Tasks">
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Status filter">
+            <button type="button" class="filter-btn active" data-status="all">All</button>
+            <button type="button" class="filter-btn" data-status="active">Active</button>
+            <button type="button" class="filter-btn" data-status="completed">Completed</button>
+          </div>
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="All">All Categories</option>
+            <option value="School">School</option>
+            <option value="Personal">Personal</option>
+            <option value="General">General</option>
+            <option value="Travel">Travel</option>
+          </select>
+        </div>
+
+        <ul class="item-list" id="todoList"></ul>
+        <div class="empty-state" id="emptyTodoState" hidden>No tasks match the current filter.</div>
+
+        <div class="footer-actions">
+          <button type="button" id="clearCompletedBtn">Clear Completed</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" id="exportAllBtn">Backup All (JSON)</button>
+            <button type="button" id="importAllBtn">Restore Backup</button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden />
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- MULTI CASH BOOKS PANEL -->
+    <div id="cashView" class="view-panel" hidden>
+      <section class="card" aria-label="Cash Book Selector">
+        <div class="book-switcher" id="bookSwitcher"></div>
+        <form class="create-book-row" id="createBookForm">
+          <input type="text" id="newBookInput" placeholder="New book / person name (e.g. Rashid, School Trip)..." autocomplete="off" />
+          <select id="newBookKindSelect" aria-label="Book Type">
+            <option value="person">Person Ledger (Give / Take)</option>
+            <option value="school">School Cash Book</option>
+            <option value="personal">Personal Expense Book</option>
+          </select>
+          <button type="submit">+ Open Book</button>
+        </form>
+        <div class="opening-row">
+          <label for="openingBalanceInput" style="font-size:0.84rem; color:var(--muted);">Opening Balance (₹):</label>
+          <input type="number" id="openingBalanceInput" step="0.01" placeholder="0.00" />
+          <button type="button" class="small-btn" id="saveOpeningBtn">Save Opening</button>
+        </div>
+      </section>
+
+      <div class="summary-grid">
+        <div class="stat-box income">
+          <div class="stat-label" id="incomeStatLabel">Cash In / Received</div>
+          <div class="stat-value" id="totalIncomeText">₹0.00</div>
+        </div>
+        <div class="stat-box expense">
+          <div class="stat-label" id="expenseStatLabel">Cash Out / Given</div>
+          <div class="stat-value" id="totalExpenseText">₹0.00</div>
+        </div>
+        <div class="stat-box balance">
+          <div class="stat-label" id="balanceStatLabel">Net Balance</div>
+          <div class="stat-value" id="balanceText">₹0.00</div>
+        </div>
+      </div>
+
+      <section class="card" aria-label="Add Cash Entry">
+        <h2 class="card-title">
+          <span id="activeBookTitle">School Cash Book</span>
+          <span class="badge book" id="activeBookTypeBadge">School Book</span>
+        </h2>
+        <form class="cash-form" id="cashForm">
+          <input type="text" id="txNoteInput" placeholder="Remark / details (e.g. Advance, Settled, Tea, Bus)" autocomplete="off" required />
+          <input type="number" id="txAmountInput" placeholder="Amount (₹)" step="0.01" min="0.01" required />
+          <div class="cash-form-row2">
+            <select id="txTypeSelect" aria-label="Entry Type">
+              <option value="income">Cash In / Received (+)</option>
+              <option value="expense">Cash Out / Given (-)</option>
+            </select>
+            <select id="txModeSelect" aria-label="Payment Mode">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank">Bank Transfer</option>
+            </select>
+            <select id="txCategorySelect" aria-label="Category">
+              <option value="School">School</option>
+              <option value="Personal">Personal</option>
+              <option value="Person Account">Person Account</option>
+              <option value="Food & Tea">Food &amp; Tea</option>
+              <option value="Travel">Travel</option>
+              <option value="Other">Other</option>
+            </select>
+            <input type="date" id="txDateInput" aria-label="Entry Date" required />
+            <button type="submit" class="primary">Save Entry</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-label="Cash Book History">
+        <div class="ledger-summary-banner" id="bookLedgerBanner">
+          <div id="bookLedgerText"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="whatsapp-btn small-btn" id="shareBookWhatsAppPdfBtn">WhatsApp PDF Status</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Transaction type filter">
+            <button type="button" class="filter-btn active" data-txfilter="all">All</button>
+            <button type="button" class="filter-btn" data-txfilter="income">Cash In (+)</button>
+            <button type="button" class="filter-btn" data-txfilter="expense">Cash Out (-)</button>
+          </div>
+          <div class="toolbar-right">
+            <select id="txModeFilter" aria-label="Filter by mode">
+              <option value="All">All Modes</option>
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank">Bank Transfer</option>
+            </select>
+            <input type="month" id="txMonthFilter" aria-label="Filter by month" />
+            <input type="date" id="txDateFilter" aria-label="Filter by date" />
+            <button type="button" id="clearFiltersBtn" class="small-btn">Reset</button>
+          </div>
+        </div>
+
+        <ul class="item-list" id="txList"></ul>
+        <div class="empty-state" id="emptyTxState" hidden>No entries in this cash book yet.</div>
+
+        <div class="footer-actions">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="exportPdfBtn">Print / Save PDF Statement</button>
+            <button type="button" id="exportCsvBtn">Export CSV</button>
+            <button type="button" id="exportAllBtn2">Backup All (JSON)</button>
+          </div>
+          <div class="backup-note" id="lastBackupText">Last backup: Not yet</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-backdrop" id="editModal" hidden>
+    <div class="modal">
+      <h3>Edit Entry</h3>
+      <form id="editForm">
+        <input type="hidden" id="editId" />
+        <div class="field"><label>Remark</label><input type="text" id="editNote" required /></div>
+        <div class="field"><label>Amount (₹)</label><input type="number" id="editAmount" step="0.01" min="0.01" required /></div>
+        <div class="field">
+          <label>Type</label>
+          <select id="editType">
+            <option value="income">Cash In / Received (+)</option>
+            <option value="expense">Cash Out / Given (-)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Mode</label>
+          <select id="editMode">
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Bank">Bank Transfer</option>
+          </select>
+        </div>
+        <div class="field"><label>Date</label><input type="date" id="editDate" required /></div>
+        <div class="modal-actions">
+          <button type="button" id="closeEditModal">Cancel</button>
+          <button type="submit" class="primary">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const TODO_STORAGE_KEY = "ishaq_todo_items_v1";
+    const BOOKS_STORAGE_KEY = "ishaq_cashbooks_list_v3";
+    const CASH_STORAGE_KEY = "ishaq_cashbook_items_v5";
+    const META_STORAGE_KEY = "ishaq_portal_meta_v1";
+
+    const DEFAULT_BOOKS = [
+      { id: "book-school", name: "School Cash Book", kind: "school", builtin: true, openingBalance: 0 },
+      { id: "book-personal", name: "Personal Expenses", kind: "personal", builtin: true, openingBalance: 0 },
+      { id: "book-person-sample", name: "General Person Ledger", kind: "person", builtin: false, openingBalance: 0 }
+    ];
+
+    const DEFAULT_TODOS = [
+      { id: "seed-1", title: "Background", category: "School", completed: false },
+      { id: "seed-2", title: "Attandace student", category: "School", completed: false },
+      { id: "seed-3", title: "Attandance teachers", category: "School", completed: false },
+      { id: "seed-4", title: "Token Of love", category: "Personal", completed: false },
+      { id: "seed-5", title: "Announcemnt for studrnts", category: "School", completed: false }
+    ];
+
+    let todos = loadData(TODO_STORAGE_KEY, DEFAULT_TODOS);
+    let books = loadBooks();
+    let activeBookId = books[0]?.id || "book-school";
+    let transactions = loadTransactions();
+    let meta = loadMeta();
+
+    let statusFilter = "all";
+    let categoryFilter = "All";
+    let txTypeFilter = "all";
+    let txModeFilter = "All";
+    let txMonthFilter = "";
+    let txDateFilter = "";
+
+    function loadData(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) {
+          localStorage.setItem(key, JSON.stringify(fallback));
+          return [...fallback];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...fallback];
+      } catch {
+        return [...fallback];
+      }
+    }
+
+    function loadBooks() {
+      try {
+        const raw = localStorage.getItem(BOOKS_STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(DEFAULT_BOOKS));
+          return [...DEFAULT_BOOKS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_BOOKS];
+      } catch {
+        return [...DEFAULT_BOOKS];
+      }
+    }
+
+    function loadTransactions() {
+      const v5 = localStorage.getItem(CASH_STORAGE_KEY);
+      if (v5 !== null) {
+        try {
+          const parsed = JSON.parse(v5);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    }
+
+    function loadMeta() {
+      try { return JSON.parse(localStorage.getItem(META_STORAGE_KEY) || "{}") || {}; }
+      catch { return {}; }
+    }
+
+    function saveTodos() { localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify(todos)); }
+    function saveBooks() { localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(books)); }
+    function saveTransactions() { localStorage.setItem(CASH_STORAGE_KEY, JSON.stringify(transactions)); }
+    function saveMeta() { localStorage.setItem(META_STORAGE_KEY, JSON.stringify(meta)); }
+
+    function getActiveBook() { return books.find((b) => b.id === activeBookId) || books[0]; }
+
+    function formatCurrency(amount) {
+      return "₹" + Number(amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getTodayDate() {
+      const now = new Date();
+      const off = now.getTimezoneOffset() * 60000;
+      return new Date(now - off).toISOString().split("T")[0];
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // Tabs
+    const navTabs = document.querySelectorAll(".nav-tab");
+    const viewPanels = document.querySelectorAll(".view-panel");
+    navTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        navTabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        viewPanels.forEach((p) => (p.hidden = p.id !== tab.dataset.tab));
+        updateSubtitle();
+      });
+    });
+
+    function updateSubtitle() {
+      const remaining = todos.filter((t) => !t.completed).length;
+      const book = getActiveBook();
+      const opening = Number(book?.openingBalance || 0);
+      const bookTx = transactions.filter((t) => t.bookId === book?.id);
+      const cashIn = opening + bookTx.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const cashOut = bookTx.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+      document.getElementById("headerSubtitle").textContent =
+        `${remaining} tasks pending · ${book?.name || "Cash Book"}: ${formatCurrency(cashIn - cashOut)}`;
+    }
+
+    // To-Do
+    const addForm = document.getElementById("addForm");
+    const taskInput = document.getElementById("taskInput");
+    const categorySelect = document.getElementById("categorySelect");
+    const categoryFilterSelect = document.getElementById("categoryFilter");
+    const todoList = document.getElementById("todoList");
+    const emptyTodoState = document.getElementById("emptyTodoState");
+
+    function renderTodos() {
+      const filtered = todos.filter((item) => {
+        const ms = statusFilter === "all" || (statusFilter === "active" && !item.completed) || (statusFilter === "completed" && item.completed);
+        const mc = categoryFilter === "All" || item.category === categoryFilter;
+        return ms && mc;
+      });
+      todoList.innerHTML = "";
+      emptyTodoState.hidden = filtered.length > 0;
+      for (const item of filtered) {
+        const li = document.createElement("li");
+        li.className = `todo-item${item.completed ? " completed" : ""}`;
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = Boolean(item.completed);
+        cb.addEventListener("change", () => { item.completed = cb.checked; saveTodos(); renderTodos(); });
+        const content = document.createElement("div");
+        content.className = "todo-content";
+        const span = document.createElement("span");
+        span.className = "todo-title";
+        span.textContent = item.title;
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = item.category || "General";
+        content.append(span, badge);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "danger-text";
+        del.textContent = "Delete";
+        del.addEventListener("click", () => { todos = todos.filter((t) => t.id !== item.id); saveTodos(); renderTodos(); });
+        li.append(cb, content, del);
+        todoList.appendChild(li);
+      }
+      updateSubtitle();
+    }
+
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = taskInput.value.trim();
+      if (!title) return;
+      todos.unshift({ id: "todo-" + Date.now(), title, category: categorySelect.value, completed: false });
+      saveTodos();
+      taskInput.value = "";
+      renderTodos();
+    });
+
+    document.querySelectorAll("[data-status]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-status]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        statusFilter = btn.dataset.status;
+        renderTodos();
+      });
+    });
+
+    categoryFilterSelect.addEventListener("change", () => { categoryFilter = categoryFilterSelect.value; renderTodos(); });
+    document.getElementById("clearCompletedBtn").addEventListener("click", () => { todos = todos.filter((t) => !t.completed); saveTodos(); renderTodos(); });
+
+    // Multi Cash Books
+    const bookSwitcher = document.getElementById("bookSwitcher");
+    const openingBalanceInput = document.getElementById("openingBalanceInput");
+    const txDateInput = document.getElementById("txDateInput");
+    txDateInput.value = getTodayDate();
+
+    function applyBookDefaultsToForm() {
+      const book = getActiveBook();
+      if (!book) return;
+      document.getElementById("activeBookTitle").textContent = book.name;
+      openingBalanceInput.value = Number(book.openingBalance || 0);
+      const badge = document.getElementById("activeBookTypeBadge");
+      const txCategorySelect = document.getElementById("txCategorySelect");
+      if (book.kind === "person") {
+        badge.textContent = "Person Ledger";
+        txCategorySelect.value = "Person Account";
+        document.getElementById("incomeStatLabel").textContent = "Received from Person (+)";
+        document.getElementById("expenseStatLabel").textContent = "Given to Person (-)";
+        document.getElementById("balanceStatLabel").textContent = "Person Balance";
+      } else if (book.kind === "school") {
+        badge.textContent = "School Book";
+        txCategorySelect.value = "School";
+        document.getElementById("incomeStatLabel").textContent = "School Cash In (incl. Opening)";
+        document.getElementById("expenseStatLabel").textContent = "School Cash Out";
+        document.getElementById("balanceStatLabel").textContent = "School Balance";
+      } else {
+        badge.textContent = "Personal Book";
+        txCategorySelect.value = "Personal";
+        document.getElementById("incomeStatLabel").textContent = "Personal In (incl. Opening)";
+        document.getElementById("expenseStatLabel").textContent = "Personal Expense";
+        document.getElementById("balanceStatLabel").textContent = "Personal Balance";
+      }
+    }
+
+    function renderBookSwitcher() {
+      bookSwitcher.innerHTML = "";
+      for (const book of books) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `book-pill${book.id === activeBookId ? " active" : ""}`;
+        btn.textContent = book.name;
+        if (!book.builtin) {
+          const rm = document.createElement("span");
+          rm.className = "remove-book";
+          rm.textContent = "×";
+          rm.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!confirm(`Delete "${book.name}"?`)) return;
+            books = books.filter((b) => b.id !== book.id);
+            transactions = transactions.filter((t) => t.bookId !== book.id);
+            if (activeBookId === book.id) activeBookId = books[0]?.id || "book-school";
+            saveBooks(); saveTransactions();
+            renderBookSwitcher(); applyBookDefaultsToForm(); renderCashBook();
+          });
+          btn.appendChild(rm);
+        }
+        btn.addEventListener("click", () => {
+          activeBookId = book.id;
+          renderBookSwitcher(); applyBookDefaultsToForm(); renderCashBook();
+        });
+        bookSwitcher.appendChild(btn);
+      }
+    }
+
+    document.getElementById("createBookForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("newBookInput");
+      const name = input.value.trim();
+      const kind = document.getElementById("newBookKindSelect").value;
+      if (!name) return;
+      const nb = { id: "book-" + Date.now(), name, kind, builtin: false, openingBalance: 0 };
+      books.push(nb);
+      activeBookId = nb.id;
+      saveBooks();
+      input.value = "";
+      renderBookSwitcher(); applyBookDefaultsToForm(); renderCashBook();
+    });
+
+    document.getElementById("saveOpeningBtn").addEventListener("click", () => {
+      const book = getActiveBook();
+      if (!book) return;
+      book.openingBalance = Number(openingBalanceInput.value || 0);
+      saveBooks();
+      renderCashBook();
+    });
+
+    function getFilteredBookTransactions() {
+      const bookTx = transactions.filter((t) => t.bookId === activeBookId);
+      return bookTx
+        .filter((tx) => {
+          const mt = txTypeFilter === "all" || tx.type === txTypeFilter;
+          const mm = txModeFilter === "All" || (tx.mode || "Cash") === txModeFilter;
+          const mMonth = !txMonthFilter || (tx.date || "").startsWith(txMonthFilter);
+          const mDate = !txDateFilter || tx.date === txDateFilter;
+          return mt && mm && mMonth && mDate;
+        })
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    }
+
+    function renderCashBook() {
+      const book = getActiveBook();
+      const opening = Number(book?.openingBalance || 0);
+      const bookTx = transactions.filter((t) => t.bookId === activeBookId);
+
+      let cashIn = opening;
+      let cashOut = 0;
+      for (const tx of bookTx) {
+        const amt = Number(tx.amount || 0);
+        if (tx.type === "income") cashIn += amt;
+        else cashOut += amt;
+      }
+
+      const net = cashIn - cashOut;
+      document.getElementById("totalIncomeText").textContent = formatCurrency(cashIn);
+      document.getElementById("totalExpenseText").textContent = formatCurrency(cashOut);
+      document.getElementById("balanceText").textContent = formatCurrency(net);
+
+      let statusText = "";
+      if (book?.kind === "person") {
+        statusText = net >= 0
+          ? `<strong>${escapeHtml(book.name)}</strong>: You have received ${formatCurrency(net)} net (or they owe less).`
+          : `<strong>${escapeHtml(book.name)}</strong>: Net balance to settle / receivable is <strong>${formatCurrency(Math.abs(net))}</strong>.`;
+      } else {
+        statusText = `<strong>${escapeHtml(book?.name || "Book")}</strong> · In: ${formatCurrency(cashIn)} · Out: ${formatCurrency(cashOut)} · Balance: <strong>${formatCurrency(net)}</strong>`;
+      }
+      document.getElementById("bookLedgerText").innerHTML = statusText;
+
+      const filtered = getFilteredBookTransactions();
+      const txList = document.getElementById("txList");
+      txList.innerHTML = "";
+      document.getElementById("emptyTxState").hidden = filtered.length > 0;
+
+      for (const tx of filtered) {
+        const li = document.createElement("li");
+        li.className = "tx-item";
+
+        const main = document.createElement("div");
+        main.className = "tx-main";
+        const title = document.createElement("div");
+        title.className = "tx-title";
+        title.textContent = tx.note;
+
+        const meta = document.createElement("div");
+        meta.className = "tx-meta";
+        meta.innerHTML = `
+          <span class="badge">${tx.type === "income" ? "Cash In (+)" : "Cash Out (-)"}</span>
+          <span class="badge mode">${escapeHtml(tx.mode || "Cash")}</span>
+          <span class="badge">${escapeHtml(tx.category || "Other")}</span>
+          <span>${escapeHtml(tx.date || "")}</span>
+        `;
+        main.append(title, meta);
+
+        const right = document.createElement("div");
+        right.className = "tx-right";
+        const amtSpan = document.createElement("span");
+        amtSpan.className = `tx-amount ${tx.type}`;
+        amtSpan.textContent = `${tx.type === "income" ? "+" : "-"}${formatCurrency(tx.amount)}`;
+        right.appendChild(amtSpan);
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "small-btn";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", () => openEditModal(tx));
+        right.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger-text";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          transactions = transactions.filter((item) => item.id !== tx.id);
+          saveTransactions();
+          renderCashBook();
+        });
+        right.appendChild(delBtn);
+
+        li.append(main, right);
+        txList.appendChild(li);
+      }
+
+      document.getElementById("lastBackupText").textContent =
+        meta.lastBackup ? `Last backup: ${new Date(meta.lastBackup).toLocaleString()}` : "Last backup: Not yet";
+      updateSubtitle();
+    }
+
+    document.getElementById("cashForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const note = document.getElementById("txNoteInput").value.trim();
+      const amount = parseFloat(document.getElementById("txAmountInput").value);
+      const type = document.getElementById("txTypeSelect").value;
+      const mode = document.getElementById("txModeSelect").value;
+      if (!note || isNaN(amount) || amount <= 0) return;
+      transactions.unshift({
+        id: "tx-" + Date.now(),
+        bookId: activeBookId,
+        note,
+        amount: Number(amount.toFixed(2)),
+        type,
+        mode,
+        category: document.getElementById("txCategorySelect").value,
+        date: txDateInput.value || getTodayDate()
+      });
+      saveTransactions();
+      document.getElementById("txNoteInput").value = "";
+      document.getElementById("txAmountInput").value = "";
+      renderCashBook();
+    });
+
+    // Edit modal
+    const editModal = document.getElementById("editModal");
+    function openEditModal(tx) {
+      document.getElementById("editId").value = tx.id;
+      document.getElementById("editNote").value = tx.note;
+      document.getElementById("editAmount").value = tx.amount;
+      document.getElementById("editType").value = tx.type;
+      document.getElementById("editMode").value = tx.mode || "Cash";
+      document.getElementById("editDate").value = tx.date || getTodayDate();
+      editModal.hidden = false;
+    }
+    document.getElementById("closeEditModal").addEventListener("click", () => (editModal.hidden = true));
+    document.getElementById("editForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editId").value;
+      const tx = transactions.find((t) => t.id === id);
+      if (!tx) return;
+      tx.note = document.getElementById("editNote").value.trim();
+      tx.amount = Number(parseFloat(document.getElementById("editAmount").value).toFixed(2));
+      tx.type = document.getElementById("editType").value;
+      tx.mode = document.getElementById("editMode").value;
+      tx.date = document.getElementById("editDate").value;
+      saveTransactions();
+      editModal.hidden = true;
+      renderCashBook();
+    });
+
+    // Filters
+    document.querySelectorAll("[data-txfilter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-txfilter]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        txTypeFilter = btn.dataset.txfilter;
+        renderCashBook();
+      });
+    });
+    document.getElementById("txModeFilter").addEventListener("change", (e) => { txModeFilter = e.target.value; renderCashBook(); });
+    document.getElementById("txMonthFilter").addEventListener("change", (e) => { txMonthFilter = e.target.value; renderCashBook(); });
+    document.getElementById("txDateFilter").addEventListener("change", (e) => { txDateFilter = e.target.value; renderCashBook(); });
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      txModeFilter = "All"; txMonthFilter = ""; txDateFilter = "";
+      document.getElementById("txModeFilter").value = "All";
+      document.getElementById("txMonthFilter").value = "";
+      document.getElementById("txDateFilter").value = "";
+      renderCashBook();
+    });
+
+    // PDF Statement + WhatsApp Share
+    function generateStatementHtml() {
+      const book = getActiveBook();
+      const opening = Number(book?.openingBalance || 0);
+      const rows = getFilteredBookTransactions().slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      let running = opening;
+      const trs = rows.map((r) => {
+        running += r.type === "income" ? Number(r.amount) : -Number(r.amount);
+        return `
+          <tr>
+            <td>${escapeHtml(r.date || "")}</td>
+            <td>${escapeHtml(r.note || "")}</td>
+            <td>${escapeHtml(r.mode || "Cash")}</td>
+            <td style="text-align:right; color:${r.type === "income" ? "#198754" : "#c92a2a"}; font-weight:700;">
+              ${r.type === "income" ? "+" : "-"}${formatCurrency(r.amount)}
+            </td>
+            <td style="text-align:right;">${formatCurrency(running)}</td>
+          </tr>`;
+      }).join("");
+
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(book?.name || "Statement")}</title>
+        <style>body{font-family:system-ui,sans-serif;padding:24px;color:#182026}h2{margin:0 0 6px}p{color:#5c6b7a;margin:0 0 16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #dfe4ea;padding:8px 10px;font-size:13px}th{background:#f4f6f9;text-align:left}</style>
+        </head><body><h2>${escapeHtml(book?.name || "Cash Book")} — Statement</h2><p>Opening Balance: ${formatCurrency(opening)} · Generated: ${new Date().toLocaleString()}</p>
+        <table><thead><tr><th>Date</th><th>Remark</th><th>Mode</th><th style="text-align:right">In / Out</th><th style="text-align:right">Balance</th></tr></thead><tbody>${trs}</tbody></table>
+        <script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`;
+    }
+
+    function openPdfStatement() {
+      const w = window.open("", "_blank");
+      if (!w) { alert("Please allow pop-ups to generate the PDF statement."); return; }
+      w.document.write(generateStatementHtml());
+      w.document.close();
+    }
+
+    document.getElementById("exportPdfBtn").addEventListener("click", openPdfStatement);
+    document.getElementById("shareBookWhatsAppPdfBtn").addEventListener("click", () => {
+      openPdfStatement();
+      const book = getActiveBook();
+      const opening = Number(book?.openingBalance || 0);
+      const bookTx = transactions.filter((t) => t.bookId === book?.id);
+      const cashIn = opening + bookTx.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const cashOut = bookTx.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const net = cashIn - cashOut;
+      const text = encodeURIComponent(
+        `Statement: ${book?.name || "Cash Book"}
+Total In: ${formatCurrency(cashIn)}
+Total Out: ${formatCurrency(cashOut)}
+Net Balance: ${formatCurrency(net)}
+(PDF statement opened — Save as PDF and attach in WhatsApp)`
+      );
+      window.open(`https://wa.me/?text=${text}`, "_blank");
+    });
+
+    // Backup & CSV
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportAllJson() {
+      meta.lastBackup = new Date().toISOString();
+      saveMeta();
+      downloadFile(JSON.stringify({ exportedAt: meta.lastBackup, todos, books, transactions }, null, 2), "todo-cashbooks-backup.json", "application/json");
+      renderCashBook();
+    }
+
+    document.getElementById("exportAllBtn").addEventListener("click", exportAllJson);
+    document.getElementById("exportAllBtn2").addEventListener("click", exportAllJson);
+
+    const importFile = document.getElementById("importFile");
+    document.getElementById("importAllBtn").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", async () => {
+      const file = importFile.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.todos)) todos = data.todos;
+        if (Array.isArray(data.books) && data.books.length) books = data.books;
+        if (Array.isArray(data.transactions)) transactions = data.transactions;
+        activeBookId = books[0].id;
+        saveTodos(); saveBooks(); saveTransactions();
+        renderTodos(); renderBookSwitcher(); applyBookDefaultsToForm(); renderCashBook();
+      } catch { alert("Invalid backup file."); }
+      finally { importFile.value = ""; }
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const book = getActiveBook();
+      const rows = [["Book", "Date", "Type", "Mode", "Category", "Remark", "Amount"]];
+      for (const tx of getFilteredBookTransactions()) {
+        rows.push([`"${book?.name || ""}"`, tx.date, tx.type === "income" ? "Cash In" : "Cash Out", tx.mode || "Cash", tx.category, `"${tx.note || ""}"`, tx.amount]);
+      }
+      downloadFile(rows.map((r) => r.join(",")).join("\n"), `${(book?.name || "cashbook").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`, "text/csv;charset=utf-8;");
+    });
+
+    renderTodos();
+    renderBookSwitcher();
+    applyBookDefaultsToForm();
+    renderCashBook();
+  </script>
+</body>
+</html>
