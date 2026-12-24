@@ -1,0 +1,9 @@
+{
+  "appId": "com.yaseenschool.todopersonledgers",
+  "appName": "Personal Portal",
+  "webDir": "www",
+  "server": {
+    "url": "https://yaseenschool.github.io/todo-person-ledgers/",
+    "cleartext": false
+  }
+}
